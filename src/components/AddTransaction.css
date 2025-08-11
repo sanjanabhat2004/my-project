@@ -1,0 +1,42 @@
+/* AddTransaction.css */
+
+/* Container for the transaction form */
+.transaction-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+/* Styling input fields */
+.transaction-form input {
+  padding: 14px;
+  font-size: 16px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  transition: 0.3s;
+  outline: none;
+}
+
+/* Focus state for inputs */
+.transaction-form input:focus {
+  border-color: #ff6f61;
+}
+
+/* Button styling */
+.transaction-form button {
+  padding: 12px 24px;
+  background-color: #ff6f61;
+  color: white;
+  font-weight: bold;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+  font-size: 18px;
+}
+
+.transaction-form button:hover {
+  background-color: #ff4a35;
+  transform: scale(1.05);
+}

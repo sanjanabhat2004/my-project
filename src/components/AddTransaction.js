@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { db } from "../firebase";
-import { collection, addDoc, onSnapshot, query, orderBy } from "firebase/firestore";
+import { collection, addDoc } from "firebase/firestore";
 
-function AddTransaction({ onAdd }) {
+function AddTransaction({ onAdd, checkBudget }) {
   const [amount, setAmount] = useState("");
   const [title, setTitle] = useState("");
   const [type, setType] = useState("income");
@@ -16,12 +16,19 @@ function AddTransaction({ onAdd }) {
       amount: parseFloat(amount),
       title,
       type,
-      date: new Date().toISOString(), // Add date field
+      date: new Date().toISOString(),
     };
 
-    // Optimistically update UI
+    // 🔥 BUDGET CHECK (SAFE BLOCK)
+    if (checkBudget && !checkBudget(newTransaction)) {
+      alert("❌ Budget exceeded! Cannot add expense.");
+      setLoading(false);
+      return;
+    }
+
+    // UI update first
     onAdd(newTransaction);
-    // Reset form and loading state immediately
+
     setAmount("");
     setTitle("");
     setType("income");
@@ -30,8 +37,7 @@ function AddTransaction({ onAdd }) {
     try {
       await addDoc(collection(db, "transactions"), newTransaction);
     } catch (error) {
-      alert("Failed to add transaction. Please try again.");
-      // Optionally, remove the transaction from UI (rollback)
+      alert("Failed to add transaction");
       onAdd(newTransaction, { rollback: true });
     }
   };
@@ -46,6 +52,7 @@ function AddTransaction({ onAdd }) {
         required
         disabled={loading}
       />
+
       <input
         type="text"
         placeholder="Title"
@@ -54,14 +61,21 @@ function AddTransaction({ onAdd }) {
         required
         disabled={loading}
       />
-      <select value={type} onChange={(e) => setType(e.target.value)} required disabled={loading}>
+
+      <select
+        value={type}
+        onChange={(e) => setType(e.target.value)}
+        disabled={loading}
+      >
         <option value="income">Income</option>
         <option value="expense">Expense</option>
       </select>
-      <button type="submit" disabled={loading}>{loading ? "Adding..." : "Add Transaction"}</button>
+
+      <button type="submit" disabled={loading}>
+        {loading ? "Adding..." : "Add Transaction"}
+      </button>
     </form>
   );
 }
 
 export default AddTransaction;
-
